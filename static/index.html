@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labelmaker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5fa;--card:#fff;--ink:#14212b;--mute:#62707c;--line:#dbe6ee;--accent:#2a9fd8;--accent2:#e6f4fb;--ok:#1f9d61;--bad:#c53030;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque";font-weight:800;font-size:22px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;font-weight:500}
+.tabs button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.sp{flex:1}
+.btn{border:1.5px solid var(--ink);background:var(--card);padding:8px 15px;border-radius:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f4f8fb}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.hot{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{padding:18px 22px;max-width:1500px;margin:0 auto}
+.grid{display:grid;grid-template-columns:260px minmax(380px,1fr) minmax(320px,460px);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h2{font-size:17px;margin-bottom:10px}
+.plist{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-height:calc(100vh - 230px);overflow:auto}
+.plist button{text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.plist button:hover{background:var(--bg)}
+.plist button.on{background:var(--accent2);font-weight:700}
+.plist small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+label.f{display:block;font-size:13px;font-weight:700;margin:14px 0 5px}
+.t{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.t:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+textarea.t{min-height:96px;resize:vertical;line-height:1.4}
+.hint{font-size:12px;color:var(--mute);margin-top:5px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nut{display:grid;grid-template-columns:1fr 110px;gap:6px 10px;align-items:center;font-size:14px}
+.nut .sub{padding-left:14px;color:var(--mute)}
+.nut .t{padding:6px 9px;text-align:right}
+.unit{position:relative}
+.unit::after{content:attr(data-u);position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px;pointer-events:none}
+.unit .t{padding-right:44px}
+.status{font-size:13px;font-weight:700;margin-top:5px}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.preview{position:sticky;top:76px}
+.pv{background:#f3f6f8;border-radius:12px;border:1px solid var(--line);aspect-ratio:64/70.5;overflow:hidden;position:relative}
+.pv iframe,.pv object{width:100%;height:100%;border:0;display:block}
+.pv .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.warn{background:#fff4e0;color:#8a5a00;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:10px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:10px}
+.msg.ok{background:#e3f5ea;color:var(--ok)}.msg.err{background:#fde4e4;color:var(--bad)}
+.calc{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;padding:0;font-size:13px}
+.queue td,.queue th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+.queue th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.queue table{width:100%;border-collapse:collapse}
+.queue input.t{padding:5px 8px}
+.sheetmap{display:grid;gap:5px;width:max-content;margin-top:6px}
+.sheetmap button{width:46px;height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;font-size:12px;color:var(--mute)}
+.sheetmap button.used{background:repeating-linear-gradient(45deg,#eef2f5 0 5px,#fff 5px 10px);color:#aab}
+.sheetmap button.start{border-color:var(--accent);background:var(--accent2);color:var(--ink);font-weight:700}
+.lay{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px}
+details summary{cursor:pointer;font-weight:700;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.logoimg{max-width:160px;max-height:70px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
+@media (max-width:1200px){.grid{grid-template-columns:220px 1fr}.preview{grid-column:1/-1;position:static}.pv{max-width:460px}}
+@media (max-width:760px){.grid,.two{grid-template-columns:1fr}main{padding:12px}.top{position:static}.plist{max-height:220px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i>▦</i>Labelmaker</div>
+  <div class="tabs" id="tabs"><button data-t="products" class="on">Products</button><button data-t="print">Print sheet</button><button data-t="settings">Settings</button></div>
+  <div class="sp"></div>
+  <span class="hint" id="topHint" style="margin:0"></span>
+</header>
+
+<main>
+<!-- PRODUCTS -->
+<section id="tab-products">
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Products</h2><button class="btn sm hot" id="newBtn">+ New</button></div>
+      <input class="t" id="search" placeholder="Search" style="margin-top:10px">
+      <div class="plist" id="plist"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="formTitle">New product</h2>
+      <label class="f" for="name">Product name</label>
+      <input class="t" id="name" placeholder="Freeze Dried Tootsie Roll Midgees">
+
+      <label class="f" for="ingredients">Ingredients</label>
+      <textarea class="t" id="ingredients" placeholder="Sugar, Corn Syrup, Palm Oil, Condensed Skim **Milk**, Cocoa, Whey, **Soy Lecithin**…"></textarea>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm ghost" id="boldBtn" title="Select a word first">Bold selection</button>
+        <button class="btn sm ghost" id="autoBold">Bold the 14 allergens for me</button>
+      </div>
+      <p class="hint">Allergens go in <b>bold</b>: select the word and press Bold, or wrap it like <code>**Milk**</code>. The automatic button catches the common words, but always check it against the supplier's spec.</p>
+
+      <label class="f" for="mayContain">"May contain" line</label>
+      <input class="t" id="mayContain">
+      <p class="hint">Leave as is to use the default from Settings.</p>
+
+      <label class="f" for="barcode">Barcode number</label>
+      <input class="t" id="barcode" inputmode="numeric" placeholder="659048563369">
+      <div class="status" id="bcStatus"></div>
+      <p class="hint">Type the product's own UPC (12 digits) or EAN (13 digits). With 11 or 12 digits, the check digit is added for you.</p>
+
+      <label class="f" for="bestBefore">Best before</label>
+      <div class="row">
+        <input class="t" id="bestBefore" placeholder="20/12/2027" style="max-width:160px">
+        <button class="btn sm ghost" data-bb="6">+6 months</button>
+        <button class="btn sm ghost" data-bb="12">+12 months</button>
+        <button class="btn sm ghost" data-bb="18">+18 months</button>
+      </div>
+      <p class="hint">You can also change it per print run on the Print sheet tab.</p>
+
+      <label class="f">Nutrition per 100g</label>
+      <div class="nut" id="nut">
+        <span>Energy kJ</span><div class="unit" data-u="kJ"><input class="t" data-n="energyKj" inputmode="decimal"></div>
+        <span>Energy kcal</span><div class="unit" data-u="kcal"><input class="t" data-n="energyKcal" inputmode="decimal"></div>
+        <span>Fat</span><div class="unit" data-u="g"><input class="t" data-n="fat" inputmode="decimal"></div>
+        <span class="sub">of which saturates</span><div class="unit" data-u="g"><input class="t" data-n="saturates" inputmode="decimal"></div>
+        <span>Carbohydrates</span><div class="unit" data-u="g"><input class="t" data-n="carbs" inputmode="decimal"></div>
+        <span class="sub">of which sugars</span><div class="unit" data-u="g"><input class="t" data-n="sugars" inputmode="decimal"></div>
+        <span>Fibre</span><div class="unit" data-u="g"><input class="t" data-n="fibre" inputmode="decimal"></div>
+        <span>Protein</span><div class="unit" data-u="g"><input class="t" data-n="protein" inputmode="decimal"></div>
+        <span>Salt</span><div class="unit" data-u="g"><input class="t" data-n="salt" inputmode="decimal"></div>
+      </div>
+      <p class="hint"><button class="calc" id="calcBtn">Work out energy from fat, carbs, fibre and protein</button> · <span id="calcOut"></span></p>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn primary" id="saveBtn">Save product</button>
+        <button class="btn ghost" id="dupBtn" hidden>Duplicate</button>
+        <span class="sp"></span>
+        <button class="btn ghost" id="delBtn" hidden>Delete</button>
+      </div>
+      <div id="saveMsg"></div>
+    </div>
+
+    <div class="card preview">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Label preview</h2><span class="hint" style="margin:0">Actual print layout</span></div>
+      <div class="pv" style="margin-top:10px"><div class="ld" id="pvLoad">Start typing to see the label</div><iframe id="pv" title="Label preview" hidden></iframe></div>
+      <div class="warn" id="fitWarn" hidden>That's a lot of text for one label. Everything is printed at its smallest readable size and may still overlap. Try shortening the ingredients.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRINT -->
+<section id="tab-print" hidden>
+  <div class="two">
+    <div class="card queue">
+      <h2>What to print</h2>
+      <div class="row"><select class="t" id="addSel" style="flex:1"></select><button class="btn sm hot" id="addBtn">Add</button></div>
+      <table style="margin-top:10px"><thead><tr><th>Product</th><th style="width:80px">Labels</th><th style="width:140px">Best before</th><th></th></tr></thead><tbody id="qBody"></tbody></table>
+      <p class="hint" id="qSum"></p>
+      <div class="row" style="margin-top:12px">
+        <label class="row" style="font-size:14px;gap:6px"><input type="checkbox" id="outlines"> Draw label outlines (for a plain-paper test print)</label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn hot" id="makeBtn">Make PDF</button>
+      </div>
+      <div id="printMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Start at label</h2>
+      <p class="hint" style="margin-top:0">Using a sheet that's partly used? Click the first empty label and Labelmaker skips the ones before it.</p>
+      <div class="sheetmap" id="sheetmap"></div>
+      <p class="hint">Print onto plain paper first with outlines on, hold it against a label sheet, and adjust the sheet layout in Settings if it's off.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="tab-settings" hidden>
+  <div class="two">
+    <div class="card">
+      <h2>Company and label text</h2>
+      <label class="f">Company name</label><input class="t" data-co="name">
+      <label class="f">Address</label><input class="t" data-co="address">
+      <label class="f">Website</label><input class="t" data-co="website">
+      <label class="f">Allergen line</label><input class="t" data-co="allergenIntro">
+      <label class="f">Default "may contain" line</label><input class="t" data-co="mayContain">
+      <label class="f">Storage line</label><input class="t" data-co="storage">
+      <label class="f">Logo</label>
+      <div class="row"><img class="logoimg" id="logoImg" alt="Logo" onerror="this.hidden=true" onload="this.hidden=false"><label class="btn sm ghost" style="cursor:pointer">Upload new logo<input type="file" id="logoFile" accept="image/*" hidden></label><button class="btn sm ghost" id="logoReset" hidden>Use original</button></div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="coSave">Save</button></div>
+      <div id="coMsg"></div>
+    </div>
+    <div class="card">
+      <h2>Label sheet</h2>
+      <p class="hint" style="margin-top:0">Measured from your Photoshop template: 12 labels (3 × 4), about 64 × 70.5 mm on A4. If the label box has a product code (e.g. "L7164"), check its sizes on the box and enter them here.</p>
+      <div class="lay" id="lay">
+        <div><label class="f">Columns</label><input class="t" data-l="cols" type="number" min="1"></div>
+        <div><label class="f">Rows</label><input class="t" data-l="rows" type="number" min="1"></div>
+        <div><label class="f">Label width mm</label><input class="t" data-l="labelW" type="number" step="0.1"></div>
+        <div><label class="f">Label height mm</label><input class="t" data-l="labelH" type="number" step="0.1"></div>
+        <div><label class="f">Gap across mm</label><input class="t" data-l="gapX" type="number" step="0.1"></div>
+        <div><label class="f">Gap down mm</label><input class="t" data-l="gapY" type="number" step="0.1"></div>
+        <div><label class="f">Left margin mm</label><input class="t" data-l="marginLeft" type="number" step="0.1"></div>
+        <div><label class="f">Top margin mm</label><input class="t" data-l="marginTop" type="number" step="0.1"></div>
+      </div>
+      <details style="margin-top:14px"><summary>Printer nudge</summary>
+        <p class="hint">If every label prints slightly off in the same direction, shift everything here (e.g. 1.5 = 1.5 mm right/down, -1 = left/up).</p>
+        <div class="lay"><div><label class="f">Shift right mm</label><input class="t" data-l="offsetX" type="number" step="0.1"></div><div><label class="f">Shift down mm</label><input class="t" data-l="offsetY" type="number" step="0.1"></div></div>
+      </details>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="laySave">Save sheet</button></div>
+      <div id="layMsg"></div>
+      <p class="hint" id="pdfDir"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D = {products:[], company:{}, layout:{}}, cur = null, queue = [], start = 1;
+
+async function api(path, body, raw) {
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST", body: raw ? body : body === undefined ? undefined : JSON.stringify(body)});
+  const ct = r.headers.get("Content-Type") || "";
+  if (ct.includes("json")) { const d = await r.json(); if (!r.ok || d.error) throw new Error(d.error || "Something went wrong"); return d; }
+  if (!r.ok) throw new Error("Something went wrong");
+  return r;
+}
+function msg(el, text, kind = "err") { $(el).innerHTML = text ? `<div class="msg ${kind}">${esc(text)}</div>` : ""; if (kind === "ok" && text) setTimeout(() => { if ($(el).textContent === text) $(el).innerHTML = ""; }, 3000); }
+
+// ---------- tabs
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); ["products","print","settings"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.t); if (b.dataset.t === "print") renderPrint(); };
+
+// ---------- load
+async function boot() {
+  D = await api("/api/state");
+  $("#pdfDir").textContent = "PDFs are saved to: " + D.pdfDir;
+  fillSettings(); renderList();
+  if (D.products.length) openProduct(D.products[0]); else newProduct();
+}
+function renderList() {
+  const q = $("#search").value.toLowerCase();
+  const list = D.products.filter(p => p.name.toLowerCase().includes(q));
+  $("#plist").innerHTML = list.length ? list.map(p => `<button data-id="${p.id}" class="${cur && cur.id === p.id ? "on" : ""}">${esc(p.name)}<small>${esc(p.barcode || "no barcode")}${p.bestBefore ? " · BB " + esc(p.bestBefore) : ""}</small></button>`).join("") : `<p class="hint">${D.products.length ? "No match." : "No products yet. Fill in the form and press Save."}</p>`;
+  $("#topHint").textContent = `${D.products.length} product${D.products.length === 1 ? "" : "s"} saved`;
+}
+$("#search").oninput = renderList;
+$("#plist").onclick = e => { const b = e.target.closest("button"); if (b) openProduct(D.products.find(p => p.id === b.dataset.id)); };
+
+// ---------- form
+const FIELDS = ["name","ingredients","mayContain","barcode","bestBefore"];
+function newProduct() { openProduct({name:"", ingredients:"", mayContain: D.company.mayContain, barcode:"", bestBefore:"", nutrition:{}}); }
+function openProduct(p) {
+  cur = structuredClone(p);
+  FIELDS.forEach(f => $("#" + f).value = cur[f] ?? "");
+  $$("[data-n]").forEach(i => i.value = (cur.nutrition || {})[i.dataset.n] ?? "");
+  $("#formTitle").textContent = cur.id ? "Edit product" : "New product";
+  $("#delBtn").hidden = $("#dupBtn").hidden = !cur.id;
+  $("#calcOut").textContent = ""; msg("#saveMsg", "");
+  renderList(); checkBarcode(); preview();
+}
+function readForm() {
+  const p = {...cur};
+  FIELDS.forEach(f => p[f] = $("#" + f).value);
+  p.nutrition = {}; $$("[data-n]").forEach(i => { if (i.value.trim()) p.nutrition[i.dataset.n] = i.value.trim(); });
+  return p;
+}
+$("#newBtn").onclick = newProduct;
+$("#saveBtn").onclick = async () => {
+  try {
+    const p = await api("/api/products", readForm());
+    D = await api("/api/state"); openProduct(p); msg("#saveMsg", "Saved.", "ok");
+  } catch (e) { msg("#saveMsg", e.message); }
+};
+$("#dupBtn").onclick = () => { const p = readForm(); delete p.id; p.name += " (copy)"; p.barcode = ""; openProduct(p); $("#name").focus(); };
+$("#delBtn").onclick = async () => {
+  const b = $("#delBtn");
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Sure? Delete"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Delete"; }, 3000); return; }
+  await api("/api/products/delete", {id: cur.id}); D = await api("/api/state");
+  queue = queue.filter(q => q.id !== cur.id);
+  D.products.length ? openProduct(D.products[0]) : newProduct();
+};
+FIELDS.forEach(f => $("#" + f).addEventListener("input", preview));
+$$("[data-n]").forEach(i => i.addEventListener("input", preview));
+
+// bold helpers
+$("#boldBtn").onclick = () => {
+  const ta = $("#ingredients"), a = ta.selectionStart, b = ta.selectionEnd;
+  if (a === b) { ta.focus(); return; }
+  let sel = ta.value.slice(a, b), lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0];
+  sel = sel.trim();
+  const wrapped = /^\*\*.*\*\*$/.test(sel) ? sel.slice(2, -2) : `**${sel.replace(/\*\*/g, "")}**`;
+  ta.setRangeText(lead + wrapped + trail, a, b, "select"); ta.focus(); preview();
+};
+const ALLERGENS = ["milk","skimmed milk","skim milk","whole milk","milk powder","milk chocolate","cream","butter","buttermilk","cheese","whey","whey powder","lactose","yoghurt","yogurt","egg","eggs","egg white","wheat","wheat flour","wheat starch","wheat glucose syrup","barley","barley malt","barley malt extract","rye","oats","oat","spelt","gluten","soy","soya","soy lecithin","soya lecithin","soy lecithins","peanut","peanuts","peanut butter","almond","almonds","hazelnut","hazelnuts","walnut","walnuts","cashew","cashews","pecan","pecans","pistachio","pistachios","macadamia","brazil nut","nuts","sesame","sesame seeds","celery","mustard","fish","crustaceans","molluscs","lupin","sulphites","sulphur dioxide"];
+$("#autoBold").onclick = () => {
+  const ta = $("#ingredients");
+  const plain = ta.value.split("**");
+  const words = [...ALLERGENS].sort((a, b) => b.length - a.length).map(w => w.replace(/ /g, "\\s+"));
+  const re = new RegExp(`\\b(${words.join("|")})\\b`, "gi");
+  let found = 0;
+  ta.value = plain.map((part, i) => i % 2 ? part : part.replace(re, m => { found++; return `**${m}**`; })).join("**").replace(/\*\*\*\*/g, "");
+  preview(); msg("#saveMsg", found ? `Made ${found} allergen word${found === 1 ? "" : "s"} bold. Please double-check them.` : "No allergen words found to bold.", found ? "ok" : "err");
+};
+
+// best before
+$$("[data-bb]").forEach(b => b.onclick = () => {
+  const d = new Date(); d.setMonth(d.getMonth() + +b.dataset.bb);
+  $("#bestBefore").value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n, i) => i < 2 ? String(n).padStart(2, "0") : n).join("/"); preview();
+});
+
+// energy calc (EU/UK factors)
+$("#calcBtn").onclick = () => {
+  const v = k => parseFloat(($(`[data-n=${k}]`).value || "0").replace("<", "")) || 0;
+  const kj = 37 * v("fat") + 17 * v("carbs") + 17 * v("protein") + 8 * v("fibre");
+  const kcal = 9 * v("fat") + 4 * v("carbs") + 4 * v("protein") + 2 * v("fibre");
+  $("[data-n=energyKj]").value = Math.round(kj); $("[data-n=energyKcal]").value = Math.round(kcal);
+  $("#calcOut").textContent = `Filled in ${Math.round(kj)} kJ / ${Math.round(kcal)} kcal. Use the supplier's figure if it differs.`;
+  preview();
+};
+
+// barcode check
+let bcT;
+function checkBarcode() {
+  clearTimeout(bcT);
+  bcT = setTimeout(async () => {
+    const v = $("#barcode").value; if (!v.trim()) { $("#bcStatus").textContent = ""; return; }
+    const r = await api("/api/barcode", {barcode: v});
+    $("#bcStatus").textContent = (r.kind ? "✓ " : "✕ ") + r.message + (r.kind && r.digits !== v.replace(/\s/g, "") ? ` → ${r.digits}` : "");
+    $("#bcStatus").className = "status " + (r.kind ? "ok" : "bad");
+  }, 250);
+}
+$("#barcode").addEventListener("input", checkBarcode);
+
+// preview
+let pvT, pvUrl;
+function preview() {
+  clearTimeout(pvT);
+  pvT = setTimeout(async () => {
+    try {
+      const r = await api("/api/preview", readForm());
+      $("#fitWarn").hidden = r.headers.get("X-Fits") !== "0";
+      const blob = await r.blob();
+      if (pvUrl) URL.revokeObjectURL(pvUrl);
+      pvUrl = URL.createObjectURL(blob);
+      $("#pv").src = pvUrl + "#toolbar=0&navpanes=0&view=Fit";
+      $("#pv").hidden = false; $("#pvLoad").hidden = true;
+    } catch (e) { $("#pvLoad").textContent = e.message; }
+  }, 350);
+}
+
+// ---------- print
+function renderPrint() {
+  $("#addSel").innerHTML = D.products.length ? D.products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("") : `<option value="">Save a product first</option>`;
+  queue = queue.filter(q => D.products.some(p => p.id === q.id));
+  $("#qBody").innerHTML = queue.map((q, i) => { const p = D.products.find(p => p.id === q.id); return `<tr>
+    <td>${esc(p.name)}</td>
+    <td><input class="t" type="number" min="1" max="500" value="${q.qty}" data-qty="${i}"></td>
+    <td><input class="t" value="${esc(q.bestBefore || p.bestBefore || "")}" data-bbq="${i}" placeholder="dd/mm/yyyy"></td>
+    <td><button class="btn sm ghost" data-rmq="${i}">×</button></td></tr>`; }).join("") || `<tr><td colspan="4" class="hint">Add products above.</td></tr>`;
+  const L = D.layout, per = L.cols * L.rows, total = queue.reduce((a, q) => a + (+q.qty || 0), 0);
+  start = Math.min(start, per);
+  const sheets = total ? Math.ceil((total + start - 1) / per) : 0;
+  $("#qSum").textContent = total ? `${total} label${total === 1 ? "" : "s"} on ${sheets} sheet${sheets === 1 ? "" : "s"}${start > 1 ? `, starting at label ${start}` : ""}.` : "";
+  $("#makeBtn").disabled = !total;
+  $("#sheetmap").style.gridTemplateColumns = `repeat(${L.cols}, 46px)`;
+  $("#sheetmap").innerHTML = Array.from({length: per}, (_, i) => `<button data-s="${i + 1}" class="${i + 1 < start ? "used" : i + 1 === start ? "start" : ""}">${i + 1}</button>`).join("");
+}
+$("#addBtn").onclick = () => { const id = $("#addSel").value; if (!id) return; const ex = queue.find(q => q.id === id); if (ex) ex.qty = +ex.qty + D.layout.cols * D.layout.rows; else queue.push({id, qty: D.layout.cols * D.layout.rows}); renderPrint(); };
+$("#qBody").addEventListener("input", e => { const t = e.target; if (t.dataset.qty) { queue[+t.dataset.qty].qty = Math.max(0, parseInt(t.value) || 0); renderPrintSum(); } if (t.dataset.bbq) queue[+t.dataset.bbq].bestBefore = t.value; });
+function renderPrintSum() { const keep = document.activeElement; renderPrint(); if (keep && keep.dataset.qty) { const n = document.querySelector(`[data-qty="${keep.dataset.qty}"]`); n.focus(); n.setSelectionRange(99, 99); } }
+$("#qBody").addEventListener("click", e => { const i = e.target.dataset.rmq; if (i !== undefined) { queue.splice(+i, 1); renderPrint(); } });
+$("#sheetmap").onclick = e => { const b = e.target.closest("button"); if (b) { start = +b.dataset.s; renderPrint(); } };
+$("#makeBtn").onclick = async () => {
+  const b = $("#makeBtn"); b.disabled = true; msg("#printMsg", "");
+  try {
+    const r = await api("/api/sheet", {items: queue, start, outlines: $("#outlines").checked});
+    window.open(r.url, "_blank");
+    $("#printMsg").innerHTML = `<div class="msg ok">Made ${r.labels} labels on ${r.sheets} sheet${r.sheets === 1 ? "" : "s"}. It opened in a new tab, ready to print. Saved as ${esc(r.file)}. <a href="${r.url}" target="_blank">Open again</a></div>` +
+      (r.warnings.length ? `<div class="warn">Very long text on: ${r.warnings.map(esc).join(", ")}. Check those labels.</div>` : "") +
+      `<p class="hint">When printing, set the scale to <b>100% / Actual size</b>, not "Fit to page", or the labels won't line up.</p>`;
+    const used = (r.labels + start - 1) % (D.layout.cols * D.layout.rows);
+    start = used ? used + 1 : 1; renderPrint();
+  } catch (e) { msg("#printMsg", e.message); }
+  b.disabled = false;
+};
+
+// ---------- settings
+function fillSettings() {
+  $$("[data-co]").forEach(i => i.value = D.company[i.dataset.co] || "");
+  $$("[data-l]").forEach(i => i.value = D.layout[i.dataset.l]);
+  $("#logoImg").src = "/logo.jpg?t=" + Date.now(); $("#logoReset").hidden = !D.hasCustomLogo;
+}
+$("#coSave").onclick = async () => {
+  const body = {}; $$("[data-co]").forEach(i => body[i.dataset.co] = i.value);
+  try { D.company = await api("/api/company", body); msg("#coMsg", "Saved.", "ok"); preview(); } catch (e) { msg("#coMsg", e.message); }
+};
+$("#laySave").onclick = async () => {
+  const body = {}; $$("[data-l]").forEach(i => body[i.dataset.l] = i.value);
+  try { D.layout = await api("/api/layout", body); msg("#layMsg", "Saved.", "ok"); start = 1; preview(); } catch (e) { msg("#layMsg", e.message); }
+};
+$("#logoFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const im = new Image(); im.src = URL.createObjectURL(f); await im.decode();
+  const c = document.createElement("canvas"), k = Math.min(1, 1200 / im.naturalWidth);
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .95));
+  try { await api("/api/logo", blob, true); D.hasCustomLogo = true; fillSettings(); preview(); msg("#coMsg", "Logo updated.", "ok"); } catch (err) { msg("#coMsg", err.message); }
+};
+$("#logoReset").onclick = async () => { await api("/api/logo/reset", {}); D.hasCustomLogo = false; fillSettings(); preview(); };
+
+boot();
+</script>
+</body>
+</html>
